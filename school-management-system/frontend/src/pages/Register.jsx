@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
+// ✅ ADD THIS LINE - BACKEND URL
+const BACKEND_URL = 'https://vishal-mehra-portfolio-2.onrender.com';
+
 const Register = () => {
   const [role, setRole] = useState('student');
   const [formData, setFormData] = useState({
@@ -11,9 +14,11 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // ✅ CHANGE THESE URLS
     const endpoint = role === 'student' 
-      ? 'http://localhost:5000/api/students/register'
-      : 'http://localhost:5000/api/teachers/register';
+      ? `${BACKEND_URL}/api/students/register`
+      : `${BACKEND_URL}/api/teachers/register`;
     
     const body = role === 'student' 
       ? { name: formData.name, email: formData.email, password: formData.password, rollNo: formData.rollNo, class: formData.class }
@@ -34,7 +39,7 @@ const Register = () => {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error('Registration failed');
+      toast.error('Registration failed. Cannot connect to backend.');
     }
   };
 

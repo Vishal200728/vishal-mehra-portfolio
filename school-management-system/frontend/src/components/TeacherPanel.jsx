@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 
+// ✅ ADD THIS LINE - BACKEND URL
+const BACKEND_URL = 'https://vishal-mehra-portfolio-2.onrender.com';
+
 const TeacherPanel = ({ activeTab, user }) => {
   const [students, setStudents] = useState([]);
   const [formData, setFormData] = useState({
@@ -21,7 +24,8 @@ const TeacherPanel = ({ activeTab, user }) => {
 
   const fetchStudents = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/teachers/students');
+      // ✅ CHANGED URL
+      const response = await fetch(`${BACKEND_URL}/api/teachers/students`);
       const data = await response.json();
       setStudents(data);
     } catch (error) {
@@ -37,7 +41,8 @@ const TeacherPanel = ({ activeTab, user }) => {
     e.preventDefault();
     
     try {
-      const response = await fetch('http://localhost:5000/api/teachers/marks', {
+      // ✅ CHANGED URL
+      const response = await fetch(`${BACKEND_URL}/api/teachers/marks`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)

@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 
+// ✅ ADD THIS LINE - BACKEND URL
+const BACKEND_URL = 'https://vishal-mehra-portfolio-2.onrender.com';
+
 const AdminPanel = ({ activeTab }) => {
   const [students, setStudents] = useState([]);
   const [teachers, setTeachers] = useState([]);
@@ -12,7 +15,8 @@ const AdminPanel = ({ activeTab }) => {
 
   const fetchData = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/admin/dashboard');
+      // ✅ CHANGED URL
+      const response = await fetch(`${BACKEND_URL}/api/admin/dashboard`);
       const data = await response.json();
       setStudents(data.students || []);
       setTeachers(data.teachers || []);
@@ -25,7 +29,8 @@ const AdminPanel = ({ activeTab }) => {
   const deleteStudent = async (id) => {
     if (window.confirm('Are you sure you want to delete this student?')) {
       try {
-        await fetch(`http://localhost:5000/api/admin/student/${id}`, { method: 'DELETE' });
+        // ✅ CHANGED URL
+        await fetch(`${BACKEND_URL}/api/admin/student/${id}`, { method: 'DELETE' });
         toast.success('Student deleted successfully');
         fetchData();
       } catch (error) {
@@ -37,7 +42,8 @@ const AdminPanel = ({ activeTab }) => {
   const deleteTeacher = async (id) => {
     if (window.confirm('Are you sure you want to delete this teacher?')) {
       try {
-        await fetch(`http://localhost:5000/api/admin/teacher/${id}`, { method: 'DELETE' });
+        // ✅ CHANGED URL
+        await fetch(`${BACKEND_URL}/api/admin/teacher/${id}`, { method: 'DELETE' });
         toast.success('Teacher deleted successfully');
         fetchData();
       } catch (error) {
@@ -91,14 +97,14 @@ const AdminPanel = ({ activeTab }) => {
             </thead>
             <tbody className="divide-y">
               {students.map((student) => (
-                <tr key={student._id} className="hover:bg-gray-50">
+                <tr key={student._id || student.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3">{student.name}</td>
                   <td className="px-4 py-3">{student.rollNo}</td>
                   <td className="px-4 py-3">{student.email}</td>
                   <td className="px-4 py-3">{student.class}</td>
                   <td className="px-4 py-3">
                     <button
-                      onClick={() => deleteStudent(student._id)}
+                      onClick={() => deleteStudent(student._id || student.id)}
                       className="text-red-600 hover:text-red-800"
                     >
                       Delete
@@ -132,7 +138,7 @@ const AdminPanel = ({ activeTab }) => {
             </thead>
             <tbody className="divide-y">
               {teachers.map((teacher) => (
-                <tr key={teacher._id} className="hover:bg-gray-50">
+                <tr key={teacher._id || teacher.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3">{teacher.name}</td>
                   <td className="px-4 py-3">{teacher.email}</td>
                   <td className="px-4 py-3">{teacher.subject}</td>
@@ -140,7 +146,7 @@ const AdminPanel = ({ activeTab }) => {
                   <td className="px-4 py-3">{teacher.experience || 0} yrs</td>
                   <td className="px-4 py-3">
                     <button
-                      onClick={() => deleteTeacher(teacher._id)}
+                      onClick={() => deleteTeacher(teacher._id || teacher.id)}
                       className="text-red-600 hover:text-red-800"
                     >
                       Delete

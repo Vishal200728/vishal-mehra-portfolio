@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
+// ✅ ADD THIS LINE - BACKEND URL
+const BACKEND_URL = 'https://vishal-mehra-portfolio-2.onrender.com';
+
 const StudentPanel = ({ activeTab, user }) => {
   const [marks, setMarks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,7 +16,8 @@ const StudentPanel = ({ activeTab, user }) => {
 
   const fetchMarks = async () => {
     try {
-      const response = await fetch(`http://localhost:5000/api/students/marks/${user.rollNo}`);
+      // ✅ CHANGED URL - yahan sirf localhost:5000 ki jagah BACKEND_URL use kiya
+      const response = await fetch(`${BACKEND_URL}/api/students/marks/${user.rollNo}`);
       const data = await response.json();
       setMarks(data.marks || []);
     } catch (error) {

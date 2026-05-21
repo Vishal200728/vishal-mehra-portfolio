@@ -4,6 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import { FaUserGraduate, FaChalkboardTeacher, FaKey, FaEnvelope, FaIdCard } from 'react-icons/fa';
 
+// ✅ ADD THIS LINE - BACKEND URL
+const BACKEND_URL = 'https://vishal-mehra-portfolio-2.onrender.com';
+
 const Login = () => {
   const [role, setRole] = useState('student');
   const [formData, setFormData] = useState({ rollNo: '', email: '', password: '' });
@@ -12,9 +15,11 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // ✅ CHANGE THESE URLS
     const endpoint = role === 'student' 
-      ? 'http://localhost:5000/api/students/login'
-      : 'http://localhost:5000/api/teachers/login';
+      ? `${BACKEND_URL}/api/students/login`
+      : `${BACKEND_URL}/api/teachers/login`;
     
     const body = role === 'student' 
       ? { rollNo: formData.rollNo, password: formData.password }
@@ -36,7 +41,7 @@ const Login = () => {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error('Server not running. Please start backend server.');
+      toast.error('Cannot connect to backend. Please check your connection.');
     }
   };
 
