@@ -1,262 +1,214 @@
-// src/components/Hero.jsx
-import React, { useState, useEffect } from 'react';
-import { 
-  ArrowRight, 
-  Coffee, 
-  Sun, 
-  Moon, 
-  Download
-} from 'lucide-react';
-import { 
-  FaCode, 
-  FaGithub, 
-  FaLinkedin, 
-  FaTwitter, 
-  FaReact,
-  FaNodeJs,
-  FaAward,
-  FaBriefcase,
-  FaUserCheck
-} from 'react-icons/fa';
-import { 
-  SiTailwindcss, 
-  SiMongodb, 
-  SiJavascript,
-  SiExpress
-} from 'react-icons/si';
-import { MdEmail, MdLocationOn } from 'react-icons/md';
+import React, { useEffect, useRef, useState } from 'react';
 
-const Hero = ({ scrollToContact }) => {
-  const [currentTime, setCurrentTime] = useState(new Date());
-  const [isHovered, setIsHovered] = useState(false);
-  const [typedText, setTypedText] = useState('');
-  const [textIndex, setTextIndex] = useState(0);
-  
-  const roles = ['Web Developer', 'React Specialist', 'Full Stack Dev', 'Problem Solver'];
-  
+const ROLES = ['Web Developer', 'React Specialist', 'Full Stack Dev', 'Problem Solver'];
+const PALETTES = {
+  aurora: { primary: 0xec4899, secondary: 0x8b5cf6, tertiary: 0x06b6d4, accent: 0xf59e0b },
+  prism: { primary: 0xfb7185, secondary: 0xf97316, tertiary: 0xeab308, accent: 0xd946ef },
+  emerald: { primary: 0x10b981, secondary: 0x06b6d4, tertiary: 0x6366f1, accent: 0xa3e635 },
+};
+
+export default function Hero({ theme, motionEnabled }) {
+  const [typed, setTyped] = useState(ROLES[0]);
+  const [istTime, setIstTime] = useState('');
+  const wrapRef = useRef(null);
+  const canvasRef = useRef(null);
+  const pulseRef = useRef(() => {});
+
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    
+    let r = 0, c = 0, del = false, timer;
+    const tick = () => {
+      const word = ROLES[r];
+      if (!del) {
+        c++; setTyped(word.slice(0, c));
+        if (c === word.length) { del = true; timer = setTimeout(tick, 1600); return; }
+      } else {
+        c--; setTyped(word.slice(0, c));
+        if (c === 0) { del = false; r = (r + 1) % ROLES.length; }
+      }
+      timer = setTimeout(tick, del ? 45 : 85);
+    };
+    tick();
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const update = () => setIstTime(new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }));
+    update();
+    const timer = setInterval(update, 15000);
     return () => clearInterval(timer);
   }, []);
-  
+
   useEffect(() => {
-    if (textIndex < roles.length) {
-      const currentRole = roles[textIndex];
-      let charIndex = 0;
-      
-      const typingInterval = setInterval(() => {
-        if (charIndex <= currentRole.length) {
-          setTypedText(currentRole.substring(0, charIndex));
-          charIndex++;
-        } else {
-          clearInterval(typingInterval);
-          setTimeout(() => {
-            setTextIndex((prev) => (prev + 1) % roles.length);
-          }, 2000);
-        }
-      }, 100);
-      
-      return () => clearInterval(typingInterval);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [textIndex]);
-  
-  const formatTime = () => {
-    return currentTime.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
-      minute: '2-digit',
-      hour12: true 
+    const THREE = window.THREE;
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!THREE || !wrap || !canvas) return;
+
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch { return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(0, 0, 7.6);
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const pal = PALETTES[theme] || PALETTES.aurora;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const l1 = new THREE.PointLight(pal.primary, 2.8, 25); l1.position.set(5, 4, 5); scene.add(l1);
+    const l2 = new THREE.PointLight(pal.tertiary, 2.6, 25); l2.position.set(-5, -3, 5); scene.add(l2);
+    const l3 = new THREE.PointLight(pal.accent, 1.8, 20); l3.position.set(0, 5, -4); scene.add(l3);
+
+    const coreMesh = new THREE.Mesh(
+      new THREE.TorusKnotGeometry(1.38, 0.42, 128, 24),
+      new THREE.MeshStandardMaterial({ color: pal.secondary, emissive: 0x2e1065, metalness: 0.72, roughness: 0.18 })
+    );
+    group.add(coreMesh);
+
+    const shellMesh = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(2.35, 1),
+      new THREE.MeshBasicMaterial({ color: pal.tertiary, wireframe: true, transparent: true, opacity: 0.28 })
+    );
+    group.add(shellMesh);
+
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.75, 0.025, 12, 90),
+      new THREE.MeshBasicMaterial({ color: pal.primary, transparent: true, opacity: 0.5 })
+    );
+    ring1.rotation.x = Math.PI / 3;
+    group.add(ring1);
+
+    const sphereColors = [0xf97316, 0x38bdf8, 0x22d3ee, 0xfacc15, 0x34d399, 0xe879f9];
+    const orbiters = sphereColors.flatMap((col, idx) => {
+      const s = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 20, 20),
+        new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45 })
+      );
+      s.userData = { angle: (idx / sphereColors.length) * Math.PI * 2, radius: 2.75, tilt: (idx % 2 === 0 ? 1 : -1) * 0.75 };
+      group.add(s);
+      return [s];
     });
-  };
-  
-  const downloadCV = () => {
-    const cvLink = '/cv.pdf';
-    const link = document.createElement('a');
-    link.href = cvLink;
-    link.download = 'Vishal_Mehra_CV.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-  
+
+    const resize = () => {
+      const w = wrap.clientWidth || 360, h = wrap.clientHeight || 360;
+      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    let dragging = false, prevX = 0, prevY = 0, velX = 0, velY = 0, pulseScale = 0;
+    pulseRef.current = () => { pulseScale = 0.28; velY += 0.14; };
+
+    const onDown = (e) => {
+      const { target } = e;
+      if (target && target.closest('button')) return;
+      dragging = true; prevX = e.clientX; prevY = e.clientY;
+    };
+    const onMove = (e) => {
+      if (!dragging) return;
+      velY = (e.clientX - prevX) * 0.008; velX = (e.clientY - prevY) * 0.008;
+      prevX = e.clientX; prevY = e.clientY;
+      group.rotation.y += velY; group.rotation.x += velX;
+    };
+    const onUp = () => { dragging = false; };
+
+    wrap.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+
+    let rafId;
+    const clock = new THREE.Clock();
+    const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (motionEnabled) {
+        if (!dragging) { group.rotation.y += 0.007 + velY; group.rotation.x += 0.003 + velX; velX *= 0.94; velY *= 0.94; }
+        shellMesh.rotation.y = -t * 0.25;
+        orbiters.forEach((s) => {
+          const a = s.userData.angle + t * 0.9;
+          s.position.set(Math.cos(a) * s.userData.radius, Math.sin(a * 2) * s.userData.tilt, Math.sin(a) * s.userData.radius);
+        });
+        if (pulseScale > 0.001) pulseScale *= 0.9;
+        const sc = 1 + pulseScale + Math.sin(t * 2) * 0.025;
+        coreMesh.scale.set(sc, sc, sc);
+      }
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+      wrap.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      renderer.dispose();
+    };
+  }, [theme, motionEnabled]);
+
   return (
-    <section className="min-h-screen flex flex-col justify-center items-start px-6 md:px-20 py-20 bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 relative overflow-hidden">
-      {/* Animated Background Elements */}
-      <div className="absolute top-20 left-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
-      <div className="absolute bottom-20 right-10 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse delay-1000"></div>
-      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-pulse delay-2000"></div>
-      
-      {/* Floating Tech Icons */}
-      <div className="absolute top-40 right-20 animate-float hidden lg:block">
-        <FaReact className="text-6xl text-cyan-400 opacity-30" />
-      </div>
-      <div className="absolute bottom-40 left-20 animate-float-delayed hidden lg:block">
-        <FaNodeJs className="text-6xl text-green-400 opacity-30" />
-      </div>
-      <div className="absolute top-60 left-40 animate-float-slow hidden lg:block">
-        <SiTailwindcss className="text-5xl text-sky-400 opacity-30" />
-      </div>
-      <div className="absolute bottom-60 right-40 animate-float hidden lg:block">
-        <SiMongodb className="text-5xl text-green-500 opacity-30" />
-      </div>
-      <div className="absolute top-1/3 right-1/4 animate-float-slow hidden lg:block">
-        <SiJavascript className="text-5xl text-yellow-400 opacity-30" />
-      </div>
-      <div className="absolute bottom-1/3 left-1/4 animate-float-delayed hidden lg:block">
-        <SiExpress className="text-5xl text-gray-400 opacity-30" />
-      </div>
-
-      <div className="max-w-6xl mx-auto w-full relative z-10">
-        {/* Profile Section */}
-        <div className="flex flex-col md:flex-row items-center gap-10 mb-8 animate-fadeInUp">
-          {/* Profile Image with Glow Effect */}
-          <div className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full blur-xl opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <div className="relative w-40 h-40 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-purple-500 shadow-2xl group-hover:scale-105 transition-transform duration-300">
-              <img
-                src="WhatsApp Image 2026-04-19 at 5.25.52 PM.jpeg"
-                alt="Vishal Mehra"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            {/* Online Status */}
-            <div className="absolute bottom-2 right-2 w-5 h-5 bg-green-500 rounded-full border-2 border-white animate-pulse"></div>
+    <section id="home" className="min-h-screen pt-28 pb-16 px-4 sm:px-6 flex items-center">
+      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-7 space-y-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              Available for Work • India
+            </span>
+            <span className="px-3 py-1.5 rounded-full text-xs font-semibold bg-fuchsia-500/15 text-fuchsia-200 border border-fuchsia-400/30">3+ Years Exp</span>
+            <span className="px-3 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-200 border border-cyan-400/30">20+ Projects</span>
           </div>
-          
-          <div className="text-center md:text-left">
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-4">
-              <span className="text-white">Hi, I'm </span>
-              <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent animate-gradient">
-                Vishal Mehra
-              </span>
+
+          <div className="space-y-3">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-300">Hello, I'm</p>
+            <h1 className="text-4xl sm:text-6xl xl:text-7xl font-black tracking-tight leading-tight">
+              <span className="text-white">Vishal </span>
+              <span className="gradient-text">Mehra</span>
             </h1>
-            <div className="flex items-center gap-3 justify-center md:justify-start mb-4">
-              <FaCode className="w-8 h-8 text-purple-400 animate-bounce" />
-              <p className="text-2xl md:text-3xl text-purple-300">
-                {typedText}
-                <span className="animate-blink">|</span>
-              </p>
+            <div className="text-xl sm:text-3xl font-bold text-slate-200 min-h-[2.25rem]">
+              <span className="text-slate-400">I'm a </span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-amber-300">{typed}</span>
+              <span className="typing-cursor" />
             </div>
-            
-            {/* Quick Info Badges */}
-            <div className="flex flex-wrap gap-3 justify-center md:justify-start">
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5">
-                <FaAward className="w-4 h-4 text-yellow-400" />
-                <span className="text-white text-sm">3+ Years Exp</span>
-              </div>
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5">
-                <FaBriefcase className="w-4 h-4 text-blue-400" />
-                <span className="text-white text-sm">20+ Projects</span>
-              </div>
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5">
-                <MdLocationOn className="w-4 h-4 text-red-400" />
-                <span className="text-white text-sm">India</span>
-              </div>
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5">
-                <FaUserCheck className="w-4 h-4 text-green-400" />
-                <span className="text-white text-sm">Available</span>
+          </div>
+
+          <p className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Full Stack Web Developer passionate about building dynamic web applications using{' '}
+            <span className="text-cyan-300 font-semibold">React</span>,{' '}
+            <span className="text-emerald-300 font-semibold">Node.js</span>, and{' '}
+            <span className="text-fuchsia-300 font-semibold">Express</span>. Experienced in creating scalable solutions from e-commerce platforms to educational dashboards.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            <a href="#contact" className="px-6 py-3.5 rounded-2xl font-bold text-white btn-3d text-sm sm:text-base">Get In Touch →</a>
+            <a href="#projects" className="px-6 py-3.5 rounded-2xl font-bold text-white glass-card hover:bg-white/15 text-sm sm:text-base transition">Explore Projects</a>
+            <a href="/cv.pdf" download="Vishal_Mehra_CV.pdf" className="px-5 py-3.5 rounded-2xl font-bold text-cyan-200 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/30 text-sm sm:text-base transition">Download CV</a>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <a href="https://github.com/Vishal200728" target="_blank" rel="noopener noreferrer" className="px-3.5 py-2 rounded-xl glass-card text-xs font-bold hover:border-fuchsia-400/60 transition">GitHub</a>
+            <a href="https://www.linkedin.com/in/vishal-mehra-a70407381" target="_blank" rel="noopener noreferrer" className="px-3.5 py-2 rounded-xl glass-card text-xs font-bold hover:border-cyan-400/60 transition">LinkedIn</a>
+            <a href="https://x.com/GodEdit173142" target="_blank" rel="noopener noreferrer" className="px-3.5 py-2 rounded-xl glass-card text-xs font-bold hover:border-sky-400/60 transition">X / Twitter</a>
+            <a href="https://wa.me/918219376871" target="_blank" rel="noopener noreferrer" className="px-3.5 py-2 rounded-xl glass-card text-xs font-bold text-emerald-300 hover:border-emerald-400/60 transition">WhatsApp</a>
+            {istTime && <span className="glass-card px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-200">India (IST): {istTime}</span>}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5">
+          <div className="rounded-3xl glass-card p-3 sm:p-4 border border-white/20 shadow-2xl">
+            <div ref={wrapRef} className="relative h-[340px] sm:h-[410px] w-full rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-950/70 via-fuchsia-950/40 to-cyan-950/60 cursor-grab active:cursor-grabbing">
+              <canvas ref={canvasRef} onClick={() => pulseRef.current()} className="w-full h-full block" />
+              <div className="pointer-events-none absolute top-3 left-3 glass-card px-3 py-1.5 rounded-xl text-xs font-bold text-white">Interactive 3D Core</div>
+              <div className="pointer-events-none absolute top-3 right-3 glass-card px-3 py-1.5 rounded-xl text-xs font-semibold text-cyan-200">MERN Stack</div>
+              <div className="absolute bottom-3 inset-x-3 flex items-center justify-between gap-2">
+                <span className="pointer-events-none glass-card px-3 py-1.5 rounded-xl text-[11px] text-slate-200">Drag to rotate • Click to pulse</span>
+                <button type="button" onClick={() => pulseRef.current()} className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-fuchsia-500 to-cyan-500 shadow-lg">Pulse 3D</button>
               </div>
             </div>
           </div>
-        </div>
-        
-        {/* Description */}
-        <div className="animate-fadeInUp delay-200">
-          <p className="text-gray-300 text-base md:text-lg max-w-4xl mb-8 leading-relaxed">
-            Full Stack Web Developer passionate about building dynamic web applications using 
-            <span className="text-purple-400 font-semibold"> React</span>, 
-            <span className="text-green-400 font-semibold"> Node.js</span>, and 
-            <span className="text-gray-400 font-semibold"> Express</span>. 
-            Experience in creating scalable solutions from e-commerce platforms to educational dashboards.
-          </p>
-        </div>
-        
-        {/* CTA Buttons */}
-        <div className="animate-fadeInUp delay-300 flex flex-wrap gap-4 mb-8">
-          <button
-            onClick={scrollToContact}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            className="group bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold py-3 px-8 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center gap-2"
-          >
-            Get In Touch
-            <ArrowRight className={`w-4 h-4 transition-transform ${isHovered ? 'translate-x-1' : ''}`} />
-          </button>
-          
-          <button
-            onClick={scrollToContact}
-            className="border-2 border-purple-400 text-purple-300 hover:bg-purple-500/20 font-semibold py-3 px-8 rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2"
-          >
-            <Coffee className="w-4 h-4" />
-            Hire Me
-          </button>
-          
-          <button
-            onClick={downloadCV}
-            className="bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 font-semibold py-3 px-8 rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2"
-          >
-            <Download className="w-4 h-4" />
-            Download CV
-          </button>
-        </div>
-        
-        {/* Social Links - React Icons */}
-        <div className="animate-fadeInUp delay-400 flex gap-4">
-          <a 
-            href="https://github.com/Vishal200728" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-gray-700 transition-all duration-300 hover:scale-110"
-            aria-label="GitHub"
-          >
-            <FaGithub className="w-5 h-5 text-white" />
-          </a>
-          <a 
-            href="https://www.linkedin.com/in/vishal-mehra-a70407381" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-blue-600 transition-all duration-300 hover:scale-110"
-            aria-label="LinkedIn"
-          >
-            <FaLinkedin className="w-5 h-5 text-white" />
-          </a>
-          <a 
-            href="https://x.com/GodEdit173142" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-sky-500 transition-all duration-300 hover:scale-110"
-            aria-label="Twitter"
-          >
-            <FaTwitter className="w-5 h-5 text-white" />
-          </a>
-          <a 
-            href="mailto:godedit178@gmail.com" 
-            className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-red-500 transition-all duration-300 hover:scale-110"
-            aria-label="Email"
-          >
-            <MdEmail className="w-5 h-5 text-white" />
-          </a>
-        </div>
-      </div>
-
-      {/* Weather/Time Info */}
-      <div className="absolute bottom-6 right-6 text-gray-300 text-sm flex items-center gap-3 bg-black/20 backdrop-blur-sm px-4 py-2 rounded-full">
-        <div className="flex items-center gap-2">
-          <Sun className="w-4 h-4 text-yellow-400" />
-          <span>23°C</span>
-          <span>India</span>
-        </div>
-        <div className="w-px h-4 bg-gray-500"></div>
-        <div className="flex items-center gap-2">
-          <Moon className="w-4 h-4 text-purple-400" />
-          <span>{formatTime()}</span>
         </div>
       </div>
     </section>
   );
-};
-
-export default Hero;
+}

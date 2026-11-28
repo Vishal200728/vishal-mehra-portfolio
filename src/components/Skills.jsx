@@ -1,439 +1,79 @@
-// src/components/Skills.jsx
-import React, { useRef, useState } from 'react';
-import { 
-  FaReact, 
-  FaNodeJs, 
-  FaCss3Alt, 
-  FaHtml5, 
-  FaGithub,
-  FaTimes,
-  FaCheckCircle,
-  FaProjectDiagram,
-  FaBookOpen,
-  FaAward
-} from 'react-icons/fa';
-import { 
-  SiExpress, 
-  SiMongodb, 
-  SiTailwindcss, 
-  SiJavascript, 
-  SiCloudinary,
-  
-} from 'react-icons/si';
-import { IoIosArrowForward, IoIosArrowBack } from 'react-icons/io';
+import React, { useState } from 'react';
 
-const Skills = () => {
-  const sliderRef = useRef(null);
-  const [selectedSkill, setSelectedSkill] = useState(null);
-  const [showModal, setShowModal] = useState(false);
+const SKILLS = [
+  { key: 'html5', title: 'HTML5', level: 95, category: 'Frontend', desc: 'Standard markup language', grad: 'from-orange-500 to-red-500', stroke: '#f97316' },
+  { key: 'css3', title: 'CSS3', level: 92, category: 'Frontend', desc: 'Styling and animations', grad: 'from-sky-400 to-blue-600', stroke: '#38bdf8' },
+  { key: 'react', title: 'React', level: 90, category: 'Frontend', desc: 'Frontend Library for building user interfaces', grad: 'from-cyan-400 to-sky-500', stroke: '#22d3ee' },
+  { key: 'tailwind', title: 'Tailwind CSS', level: 90, category: 'Frontend', desc: 'Utility-first CSS framework', grad: 'from-teal-400 to-cyan-500', stroke: '#2dd4bf' },
+  { key: 'js', title: 'JavaScript', level: 88, category: 'Frontend', desc: 'Programming language for web development', grad: 'from-amber-400 to-yellow-500', stroke: '#facc15' },
+  { key: 'node', title: 'Node.js', level: 85, category: 'Backend', desc: 'JavaScript runtime for server-side development', grad: 'from-emerald-400 to-green-600', stroke: '#34d399' },
+  { key: 'express', title: 'Express', level: 85, category: 'Backend', desc: 'Web framework for Node.js', grad: 'from-violet-400 to-indigo-600', stroke: '#a78bfa' },
+  { key: 'github', title: 'GitHub', level: 85, category: 'Tools', desc: 'Version control and collaboration', grad: 'from-fuchsia-500 to-purple-600', stroke: '#e879f9' },
+  { key: 'mongo', title: 'MongoDB', level: 80, category: 'Backend', desc: 'NoSQL database for modern applications', grad: 'from-green-400 to-emerald-600', stroke: '#4ade80' },
+  { key: 'cloud', title: 'Cloudinary', level: 75, category: 'Tools', desc: 'Cloud-based image management', grad: 'from-blue-400 to-indigo-500', stroke: '#60a5fa' },
+];
 
-  const skills = [
-    { 
-      name: 'React', 
-      gradient: 'from-cyan-500 to-blue-600',
-      icon: <FaReact className="text-5xl text-cyan-500" />, 
-      level: '90%',
-      description: 'Frontend Library for building user interfaces',
-      longDescription: 'React is a JavaScript library for building interactive UIs. I have built 10+ projects using React including e-commerce platforms, dashboards, and social media apps.',
-      projects: ['E-Commerce App', 'Portfolio Website', 'Task Manager', 'Chat Application'],
-      resources: ['React Official Docs', 'Full Stack Open', 'React Beta Docs'],
-      achievements: ['Built 10+ React apps', 'Optimized performance by 40%', 'Used Hooks & Context API']
-    },
-    { 
-      name: 'Node.js', 
-      gradient: 'from-green-500 to-emerald-600',
-      icon: <FaNodeJs className="text-5xl text-green-600" />, 
-      level: '85%',
-      description: 'JavaScript runtime for server-side development',
-      longDescription: 'Node.js allows me to build scalable backend services. I have created REST APIs, real-time applications, and microservices.',
-      projects: ['REST API Service', 'Real-time Chat Server', 'Authentication System'],
-      resources: ['Node.js Docs', 'Express.js Guide', 'Node Design Patterns'],
-      achievements: ['Handled 1000+ concurrent requests', 'Reduced response time by 30%']
-    },
-    { 
-      name: 'Express', 
-      gradient: 'from-gray-600 to-gray-800',
-      icon: <SiExpress className="text-5xl text-gray-700" />, 
-      level: '85%',
-      description: 'Web framework for Node.js',
-      longDescription: 'Express.js is my go-to for building REST APIs and web applications with Node.js.',
-      projects: ['Blog API', 'E-commerce Backend', 'Task Management API'],
-      resources: ['Express Docs', 'MDN Web Docs'],
-      achievements: ['Built 15+ REST APIs', 'Implemented JWT authentication']
-    },
-    { 
-      name: 'MongoDB', 
-      gradient: 'from-green-600 to-teal-600',
-      icon: <SiMongodb className="text-5xl text-green-600" />, 
-      level: '80%',
-      description: 'NoSQL database for modern applications',
-      longDescription: 'MongoDB provides flexible schema design. I use it with Mongoose ODM for data modeling.',
-      projects: ['User Management System', 'Product Catalog', 'Analytics Database'],
-      resources: ['MongoDB University', 'Mongoose Docs'],
-      achievements: ['Optimized queries for 50% speedup', 'Designed scalable schemas']
-    },
-    { 
-      name: 'Tailwind CSS', 
-      gradient: 'from-sky-500 to-blue-600',
-      icon: <SiTailwindcss className="text-5xl text-sky-500" />, 
-      level: '90%',
-      description: 'Utility-first CSS framework',
-      longDescription: 'Tailwind CSS helps me build beautiful UIs quickly without leaving my HTML.',
-      projects: ['All my projects use Tailwind', 'Landing Pages', 'Admin Dashboards'],
-      resources: ['Tailwind Docs', 'Tailwind UI'],
-      achievements: ['Reduced CSS size by 60%', 'Faster development by 2x']
-    },
-    { 
-      name: 'JavaScript', 
-      gradient: 'from-yellow-500 to-amber-600',
-      icon: <SiJavascript className="text-5xl text-yellow-500" />, 
-      level: '88%',
-      description: 'Programming language for web development',
-      longDescription: 'JavaScript is my primary language. I master ES6+, async programming, and modern features.',
-      projects: ['Interactive Web Apps', 'Browser Extensions', 'Game Development'],
-      resources: ['JavaScript.info', 'MDN Web Docs', 'You Dont Know JS'],
-      achievements: ['Solved 200+ LeetCode problems', 'Mentored 5+ junior developers']
-    },
-    { 
-      name: 'HTML5', 
-      gradient: 'from-orange-500 to-red-600',
-      icon: <FaHtml5 className="text-5xl text-orange-600" />, 
-      level: '95%',
-      description: 'Standard markup language',
-      longDescription: 'I create semantic, accessible HTML5 structures for all my projects.',
-      projects: ['All Web Projects', 'Email Templates'],
-      resources: ['MDN HTML Guide', 'W3C Standards'],
-      achievements: ['100% accessible websites', 'SEO optimized structures']
-    },
-    { 
-      name: 'CSS3', 
-      gradient: 'from-blue-500 to-indigo-600',
-      icon: <FaCss3Alt className="text-5xl text-blue-600" />, 
-      level: '92%',
-      description: 'Styling and animations',
-      longDescription: 'Master of CSS Grid, Flexbox, animations, and responsive design.',
-      projects: ['Responsive Websites', 'CSS Animations Gallery'],
-      resources: ['CSS Tricks', 'Kevin Powell Channel'],
-      achievements: ['Created 50+ custom animations', 'Mobile-first designs']
-    },
-    { 
-      name: 'Cloudinary', 
-      gradient: 'from-blue-500 to-purple-600',
-      icon: <SiCloudinary className="text-5xl text-purple-500" />, 
-      level: '75%',
-      description: 'Cloud-based image management',
-      longDescription: 'I use Cloudinary for image optimization, transformation, and delivery.',
-      projects: ['Photo Gallery App', 'E-commerce Product Images'],
-      resources: ['Cloudinary Docs', 'Video Tutorials'],
-      achievements: ['Optimized images load time by 70%', 'Implemented upload widgets']
-    },
-    { 
-      name: 'GitHub', 
-      gradient: 'from-gray-800 to-black',
-      icon: <FaGithub className="text-5xl text-gray-800" />, 
-      level: '85%',
-      description: 'Version control and collaboration',
-      longDescription: 'I use Git and GitHub for version control, collaboration, and open source contributions.',
-      projects: ['50+ repositories', 'Open Source Contributions'],
-      resources: ['GitHub Guides', 'Git Documentation'],
-      achievements: ['50+ contributions this year', 'Collaborated with 10+ developers']
-    }
-  ];
-
-  const scrollLeft = () => {
-    if (sliderRef.current) {
-      sliderRef.current.scrollBy({ left: -300, behavior: 'smooth' });
-    }
-  };
-
-  const scrollRight = () => {
-    if (sliderRef.current) {
-      sliderRef.current.scrollBy({ left: 300, behavior: 'smooth' });
-    }
-  };
-
-  const handleSkillClick = (skill) => {
-    setSelectedSkill(skill);
-    setShowModal(true);
-  };
-
-  const closeModal = () => {
-    setShowModal(false);
-    setSelectedSkill(null);
-  };
+export default function Skills() {
+  const [cat, setCat] = useState('All');
+  const [selected, setSelected] = useState(null);
+  const filtered = cat === 'All' ? SKILLS : SKILLS.filter((s) => s.category === cat);
+  const r = 34, circ = 2 * Math.PI * r;
 
   return (
-    <>
-      <section id="skills" className="py-20 px-6 md:px-20 bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900">
-        <div className="max-w-7xl mx-auto">
-          {/* Header Section */}
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-red-400 bg-clip-text text-transparent animate-pulse">
-              My Skills
-            </h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mt-4 rounded-full"></div>
-            <p className="text-gray-300 mt-4 max-w-2xl mx-auto text-lg">
-              Technologies and tools I specialize in - <span className="text-purple-400">Click on any skill</span> to learn more
-            </p>
+    <section id="skills" className="py-20 px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 mb-4">My Skills</span>
+            <h2 className="text-3xl sm:text-5xl font-black text-white">Technologies & <span className="gradient-text">3D Skill Matrix</span></h2>
           </div>
-
-          {/* Slider Controls */}
-          <div className="relative group">
-            {/* Left Arrow */}
-            <button
-              onClick={scrollLeft}
-              className="absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-full p-3 ml-2 transition-all duration-300 hover:scale-110"
-            >
-              <IoIosArrowBack className="text-white text-2xl" />
-            </button>
-
-            {/* Right Arrow */}
-            <button
-              onClick={scrollRight}
-              className="absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-full p-3 mr-2 transition-all duration-300 hover:scale-110"
-            >
-              <IoIosArrowForward className="text-white text-2xl" />
-            </button>
-
-            {/* Skills Slider */}
-            <div
-              ref={sliderRef}
-              className="flex overflow-x-auto gap-6 pb-8 scrollbar-hide scroll-smooth"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {skills.map((skill, idx) => (
-                <div
-                  key={idx}
-                  className="flex-none w-80 group/card cursor-pointer"
-                  onClick={() => handleSkillClick(skill)}
-                >
-                  <div className={`bg-gradient-to-br ${skill.gradient} rounded-2xl p-6 shadow-2xl transform transition-all duration-500 hover:scale-105 hover:rotate-1 hover:shadow-2xl`}>
-                    {/* Icon */}
-                    <div className="flex justify-center mb-4">
-                      <div className="bg-white/20 backdrop-blur-sm rounded-full p-4 transform transition-all duration-300 group-hover/card:scale-110 group-hover/card:rotate-12">
-                        {skill.icon}
-                      </div>
-                    </div>
-
-                    {/* Skill Name */}
-                    <h3 className="text-2xl font-bold text-white text-center mb-2">
-                      {skill.name}
-                    </h3>
-
-                    {/* Description */}
-                    <p className="text-white/80 text-center text-sm mb-4">
-                      {skill.description}
-                    </p>
-
-                    {/* Progress Bar */}
-                    <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden mb-2">
-                      <div
-                        className="bg-white h-2 rounded-full transition-all duration-1000 relative overflow-hidden"
-                        style={{ width: skill.level }}
-                      >
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-shimmer"></div>
-                      </div>
-                    </div>
-
-                    {/* Level */}
-                    <div className="flex justify-between text-white/90 text-sm">
-                      <span>Proficiency</span>
-                      <span className="font-bold">{skill.level}</span>
-                    </div>
-
-                    {/* Click Hint */}
-                    <div className="mt-4 text-center text-white/60 text-xs">
-                      👆 Click to view details
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Stats Section */}
-          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 text-center hover:bg-white/20 transition-all duration-300">
-              <div className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                {skills.length}+
-              </div>
-              <div className="text-gray-300 mt-2">Technologies</div>
-            </div>
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 text-center hover:bg-white/20 transition-all duration-300">
-              <div className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                3+
-              </div>
-              <div className="text-gray-300 mt-2">Years Experience</div>
-            </div>
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 text-center hover:bg-white/20 transition-all duration-300">
-              <div className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                20+
-              </div>
-              <div className="text-gray-300 mt-2">Projects Done</div>
-            </div>
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 text-center hover:bg-white/20 transition-all duration-300">
-              <div className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                100%
-              </div>
-              <div className="text-gray-300 mt-2">Client Satisfaction</div>
-            </div>
+          <div className="flex flex-wrap gap-2">
+            {['All', 'Frontend', 'Backend', 'Tools'].flatMap((c) => [(
+              <button key={c} type="button" onClick={() => setCat(c)} className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${cat === c ? 'btn-3d text-white' : 'glass-card text-slate-300 hover:text-white'}`}>{c}</button>
+            )])}
           </div>
         </div>
-      </section>
 
-      {/* Modal Popup */}
-      {showModal && selectedSkill && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto transform transition-all duration-300 animate-slideUp">
-            {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-pink-600 p-6 rounded-t-2xl">
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-4">
-                  <div className="bg-white/20 backdrop-blur-sm rounded-full p-3">
-                    {selectedSkill.icon}
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-bold text-white">{selectedSkill.name}</h3>
-                    <p className="text-white/80 text-sm">{selectedSkill.description}</p>
-                  </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+          {filtered.flatMap((s) => {
+            const offset = circ - (s.level / 100) * circ;
+            return [(
+              <button key={s.key} type="button" onClick={() => setSelected(s)} className="tilt-card glass-card rounded-3xl p-5 flex flex-col items-center gap-4 text-center cursor-pointer">
+                <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-white/10 text-slate-300 self-start">{s.category}</span>
+                <div className="relative w-24 h-24 flex items-center justify-center">
+                  <svg className="w-24 h-24 -rotate-90" viewBox="0 0 84 84">
+                    <circle cx="42" cy="42" r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="7" />
+                    <circle cx="42" cy="42" r={r} fill="none" stroke={s.stroke} strokeWidth="7" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={offset} />
+                  </svg>
+                  <span className="absolute text-lg font-black text-white">{s.level}%</span>
                 </div>
-                <button
-                  onClick={closeModal}
-                  className="text-white/80 hover:text-white transition-colors"
-                >
-                  <FaTimes className="text-2xl" />
-                </button>
-              </div>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-6 space-y-6">
-              {/* Proficiency */}
-              <div className="bg-white/5 rounded-xl p-4">
-                <h4 className="text-lg font-semibold text-white mb-2">Proficiency Level</h4>
-                <div className="w-full bg-white/20 rounded-full h-3 mb-2">
-                  <div
-                    className={`bg-gradient-to-r ${selectedSkill.gradient} h-3 rounded-full transition-all duration-1000`}
-                    style={{ width: selectedSkill.level }}
-                  ></div>
+                <div>
+                  <h3 className="text-base font-extrabold text-white">{s.title}</h3>
+                  <p className="text-xs text-slate-400 mt-1">{s.desc}</p>
                 </div>
-                <p className="text-purple-400 font-bold">{selectedSkill.level} - Advanced</p>
-              </div>
-
-              {/* Description */}
-              <div className="bg-white/5 rounded-xl p-4">
-                <h4 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
-                  <FaBookOpen /> About this skill
-                </h4>
-                <p className="text-gray-300 leading-relaxed">
-                  {selectedSkill.longDescription}
-                </p>
-              </div>
-
-              {/* Projects */}
-              <div className="bg-white/5 rounded-xl p-4">
-                <h4 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-                  <FaProjectDiagram /> Projects using {selectedSkill.name}
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {selectedSkill.projects?.map((project, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-gray-300">
-                      <FaCheckCircle className="text-green-400 text-sm" />
-                      <span>{project}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Achievements */}
-              <div className="bg-white/5 rounded-xl p-4">
-                <h4 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-                  <FaAward /> Key Achievements
-                </h4>
-                <ul className="space-y-2">
-                  {selectedSkill.achievements?.map((achievement, idx) => (
-                    <li key={idx} className="flex items-center gap-2 text-gray-300">
-                      <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                      <span>{achievement}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Learning Resources */}
-              <div className="bg-white/5 rounded-xl p-4">
-                <h4 className="text-lg font-semibold text-white mb-3">📚 Learning Resources</h4>
-                <div className="space-y-2">
-                  {selectedSkill.resources?.map((resource, idx) => (
-                    <div key={idx} className="text-purple-400 hover:text-purple-300 cursor-pointer">
-                      🔗 {resource}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="sticky bottom-0 bg-gray-800 p-4 rounded-b-2xl border-t border-white/10">
-              <button
-                onClick={closeModal}
-                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold py-3 rounded-xl transition-all duration-300"
-              >
-                Close
               </button>
+            )];
+          })}
+        </div>
+
+        {selected && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md" onClick={() => setSelected(null)}>
+            <div className="glass-card rounded-3xl max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between">
+                <h3 className="text-2xl font-black text-white">{selected.title}</h3>
+                <button type="button" onClick={() => setSelected(null)} className="px-3 py-1 rounded-lg bg-white/10 text-white">✕</button>
+              </div>
+              <p className="text-sm text-slate-300">{selected.desc}</p>
+              <div>
+                <div className="flex justify-between text-xs font-bold mb-1.5"><span>Proficiency</span><span>{selected.level}%</span></div>
+                <div className="w-full h-3 rounded-full bg-white/10 overflow-hidden">
+                  <div className={`h-full rounded-full bg-gradient-to-r ${selected.grad}`} style={{ width: `${selected.level}%` }} />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-
-      <style jsx>{`
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        
-        @keyframes shimmer {
-          0% {
-            transform: translateX(-100%);
-          }
-          100% {
-            transform: translateX(100%);
-          }
-        }
-        
-        .animate-shimmer {
-          animation: shimmer 2s infinite;
-        }
-
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-
-        @keyframes slideUp {
-          from {
-            transform: translateY(50px);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
-
-        .animate-fadeIn {
-          animation: fadeIn 0.3s ease-out;
-        }
-
-        .animate-slideUp {
-          animation: slideUp 0.4s ease-out;
-        }
-      `}</style>
-    </>
+        )}
+      </div>
+    </section>
   );
-};
-
-export default Skills;
+}
