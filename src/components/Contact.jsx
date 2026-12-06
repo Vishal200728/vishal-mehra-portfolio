@@ -1,32 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Clock, Mail, MessageCircle, Phone, Send } from 'lucide-react';
 
-export default function Contact({ onCopy, onToast }) {
-  const [formState, setFormState] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
-  const [formError, setFormError] = useState('');
-
-  const handleWhatsAppSubmit = (e) => {
-    e.preventDefault();
-    if (!formState.name.trim() || !formState.message.trim()) {
-      setFormError('Please enter your name and project details.');
-      return;
-    }
-    setFormError('');
-    const lines = [
-      `Hi Vishal, my name is ${formState.name.trim()}.`,
-      formState.email.trim() ? `Email: ${formState.email.trim()}` : '',
-      formState.subject.trim() ? `Subject: ${formState.subject.trim()}` : '',
-      `Message: ${formState.message.trim()}`,
-    ].filter(Boolean);
-    const url = `https://wa.me/918219376871?text=${encodeURIComponent(lines.join('\n'))}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-    if (onToast) onToast('Opening WhatsApp with your message...');
-  };
+export default function Contact({ onCopy }) {
+  const [messageLength, setMessageLength] = useState(0);
 
   return (
     <section id="contact" className="scroll-mt-20 border-t border-[#C7E6F5] py-14">
@@ -36,16 +12,26 @@ export default function Contact({ onCopy, onToast }) {
           Let's Build Something Extraordinary
         </h2>
         <p className="mt-2 text-sm text-[#334E68] sm:text-base">
-          Have a project or role in mind? Send a message directly via WhatsApp or copy my contact
-          details below.
+          Have a project or role in mind? Send me a message directly to my inbox or reach out via
+          WhatsApp.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <form
-          onSubmit={handleWhatsAppSubmit}
+          action="https://formsubmit.co/godedit178@gmail.com"
+          method="POST"
           className="rounded-xl border border-[#C7E6F5] bg-white p-6 shadow-sm lg:col-span-7"
         >
+          <input type="hidden" name="_subject" value="New Portfolio Inquiry!" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input
+            type="hidden"
+            name="_next"
+            value="https://vishal-mehra-portfolio.vercel.app/#contact"
+          />
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="contact-name" className="block text-xs font-semibold text-[#0A1F44]">
@@ -53,22 +39,22 @@ export default function Contact({ onCopy, onToast }) {
               </label>
               <input
                 id="contact-name"
+                name="name"
                 type="text"
-                value={formState.name}
-                onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                required
                 placeholder="Your Name"
                 className="mt-1.5 w-full rounded-lg border border-[#C7E6F5] bg-[#F4FAFF] px-3.5 py-2.5 text-sm text-[#0A1F44] placeholder:text-[#334E68]/50 focus:border-[#1579E6] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
               <label htmlFor="contact-email" className="block text-xs font-semibold text-[#0A1F44]">
-                Email Address
+                Email Address *
               </label>
               <input
                 id="contact-email"
+                name="email"
                 type="email"
-                value={formState.email}
-                onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                required
                 placeholder="your.email@example.com"
                 className="mt-1.5 w-full rounded-lg border border-[#C7E6F5] bg-[#F4FAFF] px-3.5 py-2.5 text-sm text-[#0A1F44] placeholder:text-[#334E68]/50 focus:border-[#1579E6] focus:bg-white focus:outline-none"
               />
@@ -81,9 +67,8 @@ export default function Contact({ onCopy, onToast }) {
             </label>
             <input
               id="contact-subject"
+              name="subject"
               type="text"
-              value={formState.subject}
-              onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
               placeholder="Subject"
               className="mt-1.5 w-full rounded-lg border border-[#C7E6F5] bg-[#F4FAFF] px-3.5 py-2.5 text-sm text-[#0A1F44] placeholder:text-[#334E68]/50 focus:border-[#1579E6] focus:bg-white focus:outline-none"
             />
@@ -94,27 +79,26 @@ export default function Contact({ onCopy, onToast }) {
               <label htmlFor="contact-message" className="block text-xs font-semibold text-[#0A1F44]">
                 Message *
               </label>
-              <span className="text-xs text-[#334E68]">{formState.message.length} / 500</span>
+              <span className="text-xs text-[#334E68]">{messageLength} / 500</span>
             </div>
             <textarea
               id="contact-message"
+              name="message"
               rows={4}
               maxLength={500}
-              value={formState.message}
-              onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+              required
+              onChange={(e) => setMessageLength(e.target.value.length)}
               placeholder="Tell me about your project..."
               className="mt-1.5 w-full resize-none rounded-lg border border-[#C7E6F5] bg-[#F4FAFF] px-3.5 py-2.5 text-sm text-[#0A1F44] placeholder:text-[#334E68]/50 focus:border-[#1579E6] focus:bg-white focus:outline-none"
             />
           </div>
-
-          {formError && <p className="mt-3 text-xs font-medium text-red-600">{formError}</p>}
 
           <button
             type="submit"
             className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#1579E6] to-[#00B3A6] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 sm:w-auto"
           >
             <Send className="h-4 w-4" />
-            Send via WhatsApp
+            Send Message
           </button>
         </form>
 
@@ -162,16 +146,14 @@ export default function Contact({ onCopy, onToast }) {
           </div>
 
           <div className="rounded-xl border border-[#C7E6F5] bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF6FF] text-[#1579E6]">
-                  <Clock className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-[#334E68]">Working Hours</p>
-                  <p className="text-sm font-bold text-[#0A1F44]">Mon–Fri: 9:00 AM – 6:00 PM IST</p>
-                  <p className="text-xs text-[#334E68]">Weekend available on request</p>
-                </div>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF6FF] text-[#1579E6]">
+                <Clock className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-[#334E68]">Working Hours</p>
+                <p className="text-sm font-bold text-[#0A1F44]">Mon–Fri: 9:00 AM – 6:00 PM IST</p>
+                <p className="text-xs text-[#334E68]">Weekend available on request</p>
               </div>
             </div>
           </div>
