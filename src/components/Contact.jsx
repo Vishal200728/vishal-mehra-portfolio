@@ -1,63 +1,196 @@
 import React, { useState } from 'react';
+import { ArrowUpRight, Clock, Mail, MessageCircle, Phone, Send } from 'lucide-react';
 
-export default function Contact({ showToast }) {
-  const [form, setForm] = useState({ sender: '', email: '', subject: '', message: '' });
+export default function Contact({ onCopy, onToast }) {
+  const [formState, setFormState] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
+  });
+  const [formError, setFormError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleWhatsAppSubmit = (e) => {
     e.preventDefault();
-    const text = `Hi Vishal!%0A*Name:* ${encodeURIComponent(form.sender)}%0A*Email:* ${encodeURIComponent(form.email)}%0A*Subject:* ${encodeURIComponent(form.subject)}%0A*Message:* ${encodeURIComponent(form.message)}`;
-    const launch = window['open'];
-    launch(`https://wa.me/918219376871?text=${text}`, '_blank', 'noopener,noreferrer');
-    showToast('Opening WhatsApp with your message!');
-    setForm({ sender: '', email: '', subject: '', message: '' });
-  };
-
-  const copy = (val, label) => {
-    navigator.clipboard?.writeText(val);
-    showToast(`${label} copied: ${val}`);
+    if (!formState.name.trim() || !formState.message.trim()) {
+      setFormError('Please enter your name and project details.');
+      return;
+    }
+    setFormError('');
+    const lines = [
+      `Hi Vishal, my name is ${formState.name.trim()}.`,
+      formState.email.trim() ? `Email: ${formState.email.trim()}` : '',
+      formState.subject.trim() ? `Subject: ${formState.subject.trim()}` : '',
+      `Message: ${formState.message.trim()}`,
+    ].filter(Boolean);
+    const url = `https://wa.me/918219376871?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    if (onToast) onToast('Opening WhatsApp with your message...');
   };
 
   return (
-    <section id="contact" className="py-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="inline-block px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mb-4">Get In Touch</span>
-          <h2 className="text-3xl sm:text-5xl font-black text-white">Let's Build Something <span className="gradient-text">Extraordinary</span></h2>
-        </div>
+    <section id="contact" className="scroll-mt-20 border-t border-[#C7E6F5] py-14">
+      <div className="mb-8 max-w-2xl">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#008F85]">Contact</p>
+        <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#0A1F44] sm:text-3xl">
+          Let's Build Something Extraordinary
+        </h2>
+        <p className="mt-2 text-sm text-[#334E68] sm:text-base">
+          Have a project or role in mind? Send a message directly via WhatsApp or copy my contact
+          details below.
+        </p>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <form onSubmit={handleSubmit} className="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input type="text" required placeholder="Your Name" value={form.sender} onChange={(e) => setForm({ ...form, sender: e.currentTarget.value })} className="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-white/15 text-sm text-white" />
-              <input type="email" required placeholder="your.email@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.currentTarget.value })} className="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-white/15 text-sm text-white" />
-            </div>
-            <input type="text" required placeholder="Subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.currentTarget.value })} className="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-white/15 text-sm text-white" />
+      <div className="grid gap-6 lg:grid-cols-12">
+        <form
+          onSubmit={handleWhatsAppSubmit}
+          className="rounded-xl border border-[#C7E6F5] bg-white p-6 shadow-sm lg:col-span-7"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <textarea rows="4" maxLength={500} required placeholder="Tell me about your project..." value={form.message} onChange={(e) => setForm({ ...form, message: e.currentTarget.value })} className="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-white/15 text-sm text-white resize-none" />
-              <div className="text-right text-xs text-slate-400 mt-1">{form.message.length} / 500</div>
+              <label htmlFor="contact-name" className="block text-xs font-semibold text-[#0A1F44]">
+                Your Name *
+              </label>
+              <input
+                id="contact-name"
+                type="text"
+                value={formState.name}
+                onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                placeholder="Your Name"
+                className="mt-1.5 w-full rounded-lg border border-[#C7E6F5] bg-[#F4FAFF] px-3.5 py-2.5 text-sm text-[#0A1F44] placeholder:text-[#334E68]/50 focus:border-[#1579E6] focus:bg-white focus:outline-none"
+              />
             </div>
-            <button type="submit" className="w-full py-3.5 px-6 rounded-2xl font-bold text-white bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 shadow-xl transition">Send via WhatsApp</button>
-          </form>
-
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            <div className="tilt-card glass-card rounded-2xl p-5 flex items-center justify-between gap-3">
-              <div><div className="text-xs text-slate-400">Email</div><div className="text-sm font-bold text-white">godedit178@gmail.com</div></div>
-              <button type="button" onClick={() => copy('godedit178@gmail.com', 'Email')} className="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold">Copy</button>
-            </div>
-            <div className="tilt-card glass-card rounded-2xl p-5 flex items-center justify-between gap-3">
-              <div><div className="text-xs text-slate-400">Phone / WhatsApp</div><div className="text-sm font-bold text-white">+91 8219376871</div></div>
-              <button type="button" onClick={() => copy('+91 8219376871', 'Phone')} className="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold">Copy</button>
-            </div>
-            <div className="tilt-card glass-card rounded-2xl p-5">
-              <div className="text-xs text-slate-400">Working Hours • India</div>
-              <div className="text-sm font-bold text-white mt-0.5">Mon–Fri: 9:00 AM – 6:00 PM IST</div>
-              <div className="text-xs text-cyan-300 mt-0.5">Weekend available on request</div>
-            </div>
-            <div className="glass-card rounded-3xl p-6 bg-gradient-to-br from-emerald-600/25 via-cyan-600/20 to-fuchsia-600/20 border border-emerald-400/30 space-y-3">
-              <h3 className="text-lg font-extrabold text-white">Let's Work Together on WhatsApp!</h3>
-              <a href="https://wa.me/918219376871" target="_blank" rel="noopener noreferrer" className="block text-center py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">Open WhatsApp Chat</a>
+            <div>
+              <label htmlFor="contact-email" className="block text-xs font-semibold text-[#0A1F44]">
+                Email Address
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                value={formState.email}
+                onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                placeholder="your.email@example.com"
+                className="mt-1.5 w-full rounded-lg border border-[#C7E6F5] bg-[#F4FAFF] px-3.5 py-2.5 text-sm text-[#0A1F44] placeholder:text-[#334E68]/50 focus:border-[#1579E6] focus:bg-white focus:outline-none"
+              />
             </div>
           </div>
+
+          <div className="mt-4">
+            <label htmlFor="contact-subject" className="block text-xs font-semibold text-[#0A1F44]">
+              Subject
+            </label>
+            <input
+              id="contact-subject"
+              type="text"
+              value={formState.subject}
+              onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
+              placeholder="Subject"
+              className="mt-1.5 w-full rounded-lg border border-[#C7E6F5] bg-[#F4FAFF] px-3.5 py-2.5 text-sm text-[#0A1F44] placeholder:text-[#334E68]/50 focus:border-[#1579E6] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="mt-4">
+            <div className="flex items-center justify-between">
+              <label htmlFor="contact-message" className="block text-xs font-semibold text-[#0A1F44]">
+                Message *
+              </label>
+              <span className="text-xs text-[#334E68]">{formState.message.length} / 500</span>
+            </div>
+            <textarea
+              id="contact-message"
+              rows={4}
+              maxLength={500}
+              value={formState.message}
+              onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+              placeholder="Tell me about your project..."
+              className="mt-1.5 w-full resize-none rounded-lg border border-[#C7E6F5] bg-[#F4FAFF] px-3.5 py-2.5 text-sm text-[#0A1F44] placeholder:text-[#334E68]/50 focus:border-[#1579E6] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          {formError && <p className="mt-3 text-xs font-medium text-red-600">{formError}</p>}
+
+          <button
+            type="submit"
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#1579E6] to-[#00B3A6] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 sm:w-auto"
+          >
+            <Send className="h-4 w-4" />
+            Send via WhatsApp
+          </button>
+        </form>
+
+        <div className="space-y-4 lg:col-span-5">
+          <div className="rounded-xl border border-[#C7E6F5] bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F9F7] text-[#00B3A6]">
+                  <Mail className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-[#334E68]">Email</p>
+                  <p className="text-sm font-bold text-[#0A1F44]">godedit178@gmail.com</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onCopy('godedit178@gmail.com', 'Email')}
+                className="rounded-lg border border-[#C7E6F5] px-3 py-1.5 text-xs font-semibold text-[#0D3E7C] hover:bg-[#EAF6FF]"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#C7E6F5] bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F9F7] text-[#00B3A6]">
+                  <Phone className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-[#334E68]">Phone / WhatsApp</p>
+                  <p className="text-sm font-bold text-[#0A1F44]">+91 8219376871</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onCopy('+91 8219376871', 'Phone')}
+                className="rounded-lg border border-[#C7E6F5] px-3 py-1.5 text-xs font-semibold text-[#0D3E7C] hover:bg-[#EAF6FF]"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#C7E6F5] bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF6FF] text-[#1579E6]">
+                  <Clock className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-[#334E68]">Working Hours</p>
+                  <p className="text-sm font-bold text-[#0A1F44]">Mon–Fri: 9:00 AM – 6:00 PM IST</p>
+                  <p className="text-xs text-[#334E68]">Weekend available on request</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <a
+            href="https://wa.me/918219376871"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between rounded-xl bg-gradient-to-r from-[#0A1F44] to-[#0D3E7C] p-5 text-white transition-opacity hover:opacity-95"
+          >
+            <div className="flex items-center gap-3">
+              <MessageCircle className="h-5 w-5 text-[#34DCC7]" />
+              <div>
+                <p className="text-sm font-bold">Open WhatsApp Chat</p>
+                <p className="text-xs text-[#C7E6F5]">Direct chat during IST working hours</p>
+              </div>
+            </div>
+            <ArrowUpRight className="h-5 w-5 text-[#34DCC7]" />
+          </a>
         </div>
       </div>
     </section>

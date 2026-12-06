@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
+import { Check, Terminal, X } from 'lucide-react';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -7,146 +8,163 @@ import Projects from './components/Projects';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 
-const THEME_COLORS = {
-  aurora: [0xec4899, 0x8b5cf6, 0x06b6d4, 0xf59e0b],
-  prism: [0xfb7185, 0xf97316, 0xeab308, 0xd946ef],
-  emerald: [0x10b981, 0x06b6d4, 0x6366f1, 0xa3e635],
-};
-
-function App() {
-  const [theme, setTheme] = useState('aurora');
-  const [motionEnabled, setMotionEnabled] = useState(true);
+export default function App() {
   const [toast, setToast] = useState('');
-  const bgCanvasRef = useRef(null);
-  const motionRef = useRef(true);
-
-  useEffect(() => { motionRef.current = motionEnabled; }, [motionEnabled]);
-  useEffect(() => { document.body.setAttribute('data-theme', theme); }, [theme]);
+  const [copiedField, setCopiedField] = useState('');
+  const [resumeModalOpen, setResumeModalOpen] = useState(false);
 
   const showToast = (msg) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 2600);
+    setTimeout(() => {
+      setToast((prev) => (prev === msg ? '' : prev));
+    }, 2800);
   };
 
-  useEffect(() => {
-    const THREE = window.THREE;
-    const canvas = bgCanvasRef.current;
-    if (!THREE || !canvas) return;
-
-    let renderer;
+  const fallbackCopy = (text, onSuccess) => {
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    } catch { return; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.z = 22;
-
-    const palette = (THEME_COLORS[theme] || THEME_COLORS.aurora).flatMap((c) => [new THREE.Color(c)]);
-    const count = 800;
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 60;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 50;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 40;
-      const col = palette[i % palette.length];
-      colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.setAttribute('readonly', '');
+      el.style.position = 'absolute';
+      el.style.left = '-9999px';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      onSuccess();
+    } catch {
+      showToast('Copy unavailable in this browser');
     }
+  };
 
-    const pGeo = new THREE.BufferGeometry();
-    pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const particles = new THREE.Points(
-      pGeo,
-      new THREE.PointsMaterial({ size: 0.18, vertexColors: true, transparent: true, opacity: 0.85 })
-    );
-    scene.add(particles);
-
-    const geos = [
-      new THREE.IcosahedronGeometry(1.4, 0),
-      new THREE.OctahedronGeometry(1.2, 0),
-      new THREE.TorusGeometry(1.1, 0.32, 12, 24),
-    ];
-    const floaters = Array.from({ length: 8 }, (_, i) => {
-      const mesh = new THREE.Mesh(
-        geos[i % geos.length],
-        new THREE.MeshBasicMaterial({ color: palette[i % palette.length], wireframe: true, transparent: true, opacity: 0.22 })
-      );
-      mesh.position.set((Math.random() - 0.5) * 34, (Math.random() - 0.5) * 24, -4 - Math.random() * 14);
-      mesh.userData = { rx: (Math.random() - 0.5) * 0.01, ry: (Math.random() - 0.5) * 0.012, baseY: mesh.position.y, phase: Math.random() * Math.PI * 2 };
-      scene.add(mesh);
-      return mesh;
-    });
-
-    let mx = 0, my = 0;
-    const onMove = (e) => { mx = (e.clientX / window.innerWidth - 0.5) * 2; my = (e.clientY / window.innerHeight - 0.5) * 2; };
-    const onResize = () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('resize', onResize);
-
-    let rafId;
-    const clock = new THREE.Clock();
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-      if (motionRef.current) {
-        particles.rotation.y = t * 0.035;
-        particles.rotation.x = t * 0.015;
-        floaters.forEach((m) => {
-          m.rotation.x += m.userData.rx;
-          m.rotation.y += m.userData.ry;
-          m.position.y = m.userData.baseY + Math.sin(t * 0.8 + m.userData.phase) * 0.7;
-        });
-        camera.position.x += (mx * 1.8 - camera.position.x) * 0.04;
-        camera.position.y += (-my * 1.4 - camera.position.y) * 0.04;
-        camera.lookAt(0, 0, 0);
-      }
-      renderer.render(scene, camera);
+  const handleCopy = (text, label) => {
+    const onSuccess = () => {
+      setCopiedField(label);
+      showToast(`${label} copied to clipboard`);
+      setTimeout(() => setCopiedField(''), 2000);
     };
-    animate();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(text)
+        .then(onSuccess)
+        .catch(() => fallbackCopy(text, onSuccess));
+    } else {
+      fallbackCopy(text, onSuccess);
+    }
+  };
 
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('resize', onResize);
-      renderer.dispose();
-    };
-  }, [theme]);
+  const handleNavigate = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
-    <div className="relative min-h-screen text-slate-100">
-      <canvas ref={bgCanvasRef} className="fixed inset-0 w-full h-full z-0 pointer-events-none" />
-      <div className="aurora-orb aurora-orb-1" />
-      <div className="aurora-orb aurora-orb-2" />
-      <div className="aurora-orb aurora-orb-3" />
+    <div
+      id="top"
+      className="min-h-screen bg-[#F0F9FC] text-[#0A1F44] antialiased selection:bg-[#1579E6] selection:text-white"
+    >
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-lg border border-[#C7E6F5] bg-[#0A1F44] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
+        >
+          <Check className="h-4 w-4 text-[#34DCC7]" />
+          <span>{toast}</span>
+        </div>
+      )}
 
-      <Navigation
-        theme={theme}
-        setTheme={(t) => { setTheme(t); showToast(`Theme: ${t.toUpperCase()}`); }}
-        motionEnabled={motionEnabled}
-        setMotionEnabled={() => { setMotionEnabled((p) => !p); showToast(motionEnabled ? '3D paused' : '3D resumed'); }}
-      />
+      <Navigation onNavigate={handleNavigate} />
 
-      <main className="relative z-10">
-        <Hero theme={theme} motionEnabled={motionEnabled} />
-        <About showToast={showToast} />
+      <main className="mx-auto max-w-6xl px-4 sm:px-6">
+        <Hero onNavigate={handleNavigate} onOpenResume={() => setResumeModalOpen(true)} />
+        <About onCopy={handleCopy} copiedField={copiedField} />
         <Skills />
         <Projects />
-        <Contact showToast={showToast} />
+        <Contact onCopy={handleCopy} onToast={showToast} />
       </main>
 
-      <Footer />
+      <Footer onNavigate={handleNavigate} />
 
-      {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl glass-card border border-cyan-400/40 text-sm font-semibold text-white shadow-2xl">
-          ✓ {toast}
+      {resumeModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1F44]/50 p-4 backdrop-blur-sm"
+          onClick={() => setResumeModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-[#C7E6F5] bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between border-b border-[#EAF6FF] pb-4">
+              <div className="flex items-center gap-2.5">
+                <Terminal className="h-5 w-5 text-[#00B3A6]" />
+                <div>
+                  <h3 className="text-lg font-bold text-[#0A1F44]">Vishal Mehra — CV Summary</h3>
+                  <p className="text-xs text-[#334E68]">Full Stack Web Developer (MERN)</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResumeModalOpen(false)}
+                className="rounded-lg border border-[#C7E6F5] p-1.5 text-[#0D3E7C] hover:bg-[#EAF6FF]"
+                aria-label="Close CV modal"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4 text-sm text-[#334E68]">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A1F44]">
+                  Core Stack
+                </h4>
+                <p className="mt-1">
+                  HTML5, CSS3, JavaScript, React, Tailwind CSS, Node.js, Express, MongoDB, JWT,
+                  GitHub, Cloudinary.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A1F44]">
+                  Certification
+                </h4>
+                <p className="mt-1">
+                  1-Year Full Stack Development — NCITS / Global Sai Education (Jun 2025 – May
+                  2026), Grade A (332/400 · 83%), ID: CERT1782800501.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A1F44]">
+                  Experience & Projects
+                </h4>
+                <p className="mt-1">
+                  3+ Years Experience · 20+ Projects including E-Commerce Platform, Student
+                  Management System, Food Recipe App, Weather App, URL Shortener, and Image
+                  Converter.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2 border-t border-[#EAF6FF] pt-4">
+              <button
+                type="button"
+                onClick={() => setResumeModalOpen(false)}
+                className="rounded-lg border border-[#C7E6F5] px-4 py-2 text-xs font-semibold text-[#0A1F44] hover:bg-[#F4FAFF]"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setResumeModalOpen(false);
+                  handleNavigate('contact');
+                }}
+                className="rounded-lg bg-gradient-to-r from-[#1579E6] to-[#00B3A6] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+              >
+                Request PDF CV
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
   );
 }
-
-export default App;
